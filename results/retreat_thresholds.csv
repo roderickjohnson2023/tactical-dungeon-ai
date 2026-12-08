@@ -1,0 +1,5 @@
+floor,health,stamina,potion,relic,threat,mana,first_retreat_scale
+2,0,1,0,1,1,0,0.55
+2,0,0,0,1,1,0,0.45
+2,1,1,0,1,1,0,1.8250000000000002
+2,0,1,1,1,1,0,1.5

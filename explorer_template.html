@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon MDP Explorer</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172b3d;background:#ecf2f5}
+body{margin:0}main{max-width:960px;margin:auto;padding:42px 24px}
+h1{font-size:2.4rem;margin:0}h2{font-size:1.15rem;margin-top:0}
+p{line-height:1.45}section{background:white;padding:22px;margin:18px 0;border-radius:12px}
+button,select,input{font:inherit;padding:8px;border:1px solid #a1b2ba;border-radius:6px;background:#fff}
+button{background:#12625f;color:white;cursor:pointer}input{width:76px}
+label{display:inline-block;margin:6px 14px 6px 0}table{border-collapse:collapse;width:100%;margin:15px 0}
+td,th{text-align:left;border-bottom:1px solid #dde8ed;padding:9px 5px}
+output{display:block;font-weight:650;color:#12625f;margin-top:12px}
+#selected{max-width:100%}#stats{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body><main>
+<h1>Dungeon MDP Explorer</h1>
+<p>Inspect dungeon decisions, solve Bellman backups in the browser, and sample an episode.</p>
+<section><h2>Model validation</h2>
+<label>Discount <input id="gamma" type="number" min="0" max=".999" step=".001" value=".94"></label>
+<button id="solve">Run value iteration</button>
+<output id="stats" aria-live="polite"></output>
+</section>
+<section><h2>State and transitions</h2>
+<label for="selected">Dungeon state</label><select id="selected"></select>
+<table><thead><tr><th>Action</th><th>Probability</th><th>Next state</th><th>Reward</th><th>Q-value</th></tr></thead><tbody id="rows"></tbody></table>
+<output id="choice"></output>
+</section>
+<section><h2>Sample an episode</h2>
+<button id="step">Step with optimal action</button>
+<button id="reset">Reset episode</button>
+<output id="trace" aria-live="polite">Select a step to begin.</output>
+</section>
+</main>
+<script>
+const model = __MODEL__;
+const states = model.states;
+const get = id => document.getElementById(id);
+function name(s) {
+  if (typeof s.label === "string") return s.label;
+  const x = s.label;
+  return `F${x.floor} · HP ${x.health} · stamina ${x.stamina} · potion ${x.potion} · relic ${x.relic} · threat ${x.threat} · mana ${x.mana}`;
+}
+states.forEach((state, i) => get("selected").add(new Option(name(state), i)));
+let values, policy, gamma, current = model.start, total = 0, discount = 1;
+const q = (list, v) => list.reduce((sum,[p,n,r]) => sum + p*(r+gamma*v[n]), 0);
+function render() {
+  const index = Number(get("selected").value);
+  const state = states[index];
+  get("rows").replaceChildren();
+  for (const [action, outcomes] of Object.entries(state.actions)) {
+    for (const [p,n,r] of outcomes) {
+      const row = get("rows").insertRow();
+      for (const cell of [action,p.toFixed(3),name(states[n]),r,q(outcomes,values).toFixed(4)]) {
+        row.insertCell().textContent = cell;
+      }
+    }
+  }
+  get("choice").textContent = `Optimal action: ${policy[index] || "terminal"} · Value: ${values[index].toFixed(4)}`;
+}
+function solve() {
+  const input = get("gamma");
+  if (!input.checkValidity() || input.value === "") return;
+  gamma = Number(input.value);
+  values = states.map(() => 0);
+  let sweeps = 0, delta;
+  do {
+    const next = states.map(s => Math.max(...Object.values(s.actions).map(xs => q(xs,values)),
+                                          ...(!Object.keys(s.actions).length ? [0] : [])));
+    delta = Math.max(...next.map((v,i) => Math.abs(v-values[i])));
+    values = next;
+    sweeps++;
+  } while (delta >= 1e-10 && sweeps < 50000);
+  policy = states.map(s => Object.entries(s.actions).reduce((best,[a,xs]) => {
+    const score = q(xs,values);
+    return score > best[1] ? [a,score] : best;
+  },["",-Infinity])[0]);
+  let message = `${states.length} states · ${sweeps} sweeps · Start value ${values[model.start].toFixed(4)}`;
+  if (gamma === model.gamma) {
+    const agree = states.filter((s,i) => s.policy && s.policy === policy[i]).length;
+    const error = Math.max(...values.map((v,i) => Math.abs(v-states[i].value)));
+    message += ` · Python agreement ${agree}/128 · Max value error ${error.toExponential(2)}`;
+  }
+  get("stats").textContent = message;
+  render();
+}
+get("solve").onclick = solve;
+get("selected").onchange = render;
+get("step").onclick = () => {
+  const action = policy[current];
+  if (!action) return;
+  let draw = Math.random();
+  const outcomes = states[current].actions[action];
+  const [,next,reward] = outcomes.find(([p]) => (draw -= p) < 0) ?? outcomes.at(-1);
+  current = next;
+  total += discount*reward;
+  discount *= gamma;
+  get("selected").value = current;
+  get("trace").textContent = `${action} → ${name(states[next])} · Reward ${reward} · Discounted total ${total.toFixed(2)}`;
+  render();
+};
+get("reset").onclick = () => {
+  current = model.start;
+  total = 0;
+  discount = 1;
+  get("selected").value = current;
+  get("trace").textContent = "Episode reset.";
+  render();
+};
+get("selected").value = model.start;
+solve();
+</script></body></html>

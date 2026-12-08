@@ -1,0 +1,126 @@
+{
+  "state_count": 130,
+  "vi_sweeps": 10,
+  "pi_rounds": 6,
+  "start_value": 12.31714992294967,
+  "start_action": "advance",
+  "pi_agreement": 128,
+  "vi_pi_max_error": 0.0,
+  "max_inference_error": 2.220446049250313e-16,
+  "scan_evidence_count": 2,
+  "learning": {
+    "epsilon_decay": {
+      "agreement_pct": 75.3125,
+      "mean_value_gap": 0.5642527166644955,
+      "start_value_gap": 0.6803617100636199,
+      "final_500_return": 10.282729460798407
+    },
+    "optimistic": {
+      "agreement_pct": 54.84375,
+      "mean_value_gap": 2.3173676341973937,
+      "start_value_gap": 3.242268406371306,
+      "final_500_return": 8.982368517289471
+    }
+  },
+  "simulation": [
+    {
+      "scale": 0.75,
+      "mode": "mdp",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 479,
+      "defeated": 21,
+      "relic_extracted": 479,
+      "timeout": 0,
+      "mean_discounted_return": 16.419369426855255
+    },
+    {
+      "scale": 0.75,
+      "mode": "evidence_only",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 456,
+      "defeated": 44,
+      "relic_extracted": 421,
+      "timeout": 0,
+      "mean_discounted_return": 15.513269359537956
+    },
+    {
+      "scale": 0.75,
+      "mode": "evidence_and_scan",
+      "episodes": 500,
+      "scans": 351,
+      "extracted": 453,
+      "defeated": 47,
+      "relic_extracted": 399,
+      "timeout": 0,
+      "mean_discounted_return": 14.658243789946686
+    },
+    {
+      "scale": 1.0,
+      "mode": "mdp",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 444,
+      "defeated": 56,
+      "relic_extracted": 444,
+      "timeout": 0,
+      "mean_discounted_return": 12.234998807844637
+    },
+    {
+      "scale": 1.0,
+      "mode": "evidence_only",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 465,
+      "defeated": 35,
+      "relic_extracted": 342,
+      "timeout": 0,
+      "mean_discounted_return": 13.404002425450924
+    },
+    {
+      "scale": 1.0,
+      "mode": "evidence_and_scan",
+      "episodes": 500,
+      "scans": 391,
+      "extracted": 457,
+      "defeated": 43,
+      "relic_extracted": 339,
+      "timeout": 0,
+      "mean_discounted_return": 12.845020763581783
+    },
+    {
+      "scale": 1.35,
+      "mode": "mdp",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 500,
+      "defeated": 0,
+      "relic_extracted": 360,
+      "timeout": 0,
+      "mean_discounted_return": 7.7717621105939125
+    },
+    {
+      "scale": 1.35,
+      "mode": "evidence_only",
+      "episodes": 500,
+      "scans": 0,
+      "extracted": 466,
+      "defeated": 34,
+      "relic_extracted": 215,
+      "timeout": 0,
+      "mean_discounted_return": 8.778195614780296
+    },
+    {
+      "scale": 1.35,
+      "mode": "evidence_and_scan",
+      "episodes": 500,
+      "scans": 332,
+      "extracted": 464,
+      "defeated": 36,
+      "relic_extracted": 195,
+      "timeout": 0,
+      "mean_discounted_return": 8.72044059650639
+    }
+  ]
+}
