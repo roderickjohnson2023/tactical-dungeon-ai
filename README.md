@@ -1,4 +1,4 @@
-# CIS 475 Option 2 · Partner B
+# CIS 475 Option 2 
 ## Tactical Dungeon and Relic Extraction AI
 
 Open **dungeon_explorer.html** in a browser to inspect a state, change the discount, and step through a sample episode. At the default discount the page independently recomputes the Python policy from the exported transition data. The model and plots are already generated.
